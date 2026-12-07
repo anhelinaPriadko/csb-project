@@ -4,7 +4,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.hashers import make_password, check_password
+from django.contrib.auth.hashers import make_password, check_password, identify_hasher
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.cache import cache
@@ -19,6 +19,13 @@ if not security_logger.handlers:
     handler.setFormatter(formatter)
     security_logger.addHandler(handler)
     security_logger.setLevel(logging.WARNING)
+
+def _is_hashed(value):
+    try:
+        identify_hasher(value)
+        return True
+    except ValueError:
+        return False
 
 
 def register_view(request):
@@ -82,7 +89,7 @@ def login_view(request):
 
         user = authenticate(request, username=username, password=password)
         if user is not None:
-            # --- FIX 4 (Part B - Reset counter on success): Uncomment below ---
+            # --- FIX 4 (Part B1 - Reset counter on success): Uncomment below ---
             # cache.delete(f"failed_login_{username}")
             # ------------------------------------------------------------------
             login(request, user)
@@ -97,7 +104,7 @@ def login_view(request):
             # =========================================================
             error = "Invalid username or password."
 
-            # --- FIX 4 (Part B - Increment failed attempts): Uncomment below ---
+            # --- FIX 4 (Part B2 - Increment failed attempts): Uncomment below ---
             # cache.set(cache_key, attempts + 1, timeout=300)
             # -------------------------------------------------------------------
 
@@ -116,7 +123,7 @@ def logout_view(request):
 
 
 def reset_password_with_pin(request):
-    """Allows resetting password using the recovery PIN (demonstrates FLAW 2 verification)."""
+    """Allows resetting password using the recovery PIN."""
     message = None
     error = None
     if request.method == 'POST':
@@ -132,25 +139,38 @@ def reset_password_with_pin(request):
             # FLAW 2 (A02:2021 - Cryptographic Failures):
             # Plaintext comparison of unencrypted secret PIN.
             # =========================================================
-            if profile.recovery_pin == pin:
+            pin_valid = (profile.recovery_pin == pin)
+
+            # --- FIX 2 (Part B - Verify Hashed PIN & Migrate Legacy Plaintext PINs): Uncomment below and comment out line above ---
+            # if _is_hashed(profile.recovery_pin):
+            #     pin_valid = check_password(pin, profile.recovery_pin)
+            # else:
+            #     pin_valid = (profile.recovery_pin == pin)
+            #     if pin_valid:
+            #         profile.recovery_pin = make_password(pin)
+            #         profile.save()
+            # ----------------------------------------------------------------------------------------------------------------------
+
+            if pin_valid:
+                # =========================================================
+                # FLAW 4 (A07:2021 - Identification and Authentication Failures):
+                # New password set during PIN reset is not validated for strength.
+                # =========================================================
                 user.set_password(new_password)
+
+                # --- FIX 4 (Part C - Validate New Password on Reset): Uncomment below ---
+                # validate_password(new_password, user=user)
+                # ------------------------------------------------------------------------
+
                 user.save()
                 message = "Password updated successfully."
             else:
                 error = "Invalid recovery PIN."
 
-            # --- FIX 2 (Part B - Verify hashed PIN): Uncomment below and remove if/else above ---
-            # if check_password(pin, profile.recovery_pin):
-            #     validate_password(new_password)
-            #     user.set_password(new_password)
-            #     user.save()
-            #     message = "Password updated successfully."
-            # else:
-            #     error = "Invalid recovery PIN."
-            # ------------------------------------------------------------------------------------
-
-        except (User.DoesNotExist, UserProfile.DoesNotExist, ValidationError):
-            error = "Invalid username, PIN, or weak new password."
+        except ValidationError as e:
+            error = " ".join(e.messages)
+        except (User.DoesNotExist, UserProfile.DoesNotExist):
+            error = "Invalid username or recovery PIN."
 
     return render(request, 'notes/reset_pin.html', {'message': message, 'error': error})
 
