@@ -7,12 +7,17 @@ Introduction to Cyber Security MOOC (Project I). It demonstrates 5 distinct
 security vulnerabilities from the **OWASP Top 10:2021** list along with their
 commented-out fixes in the backend code.
 
+**Tested Environment:**
+
+- Python 3.10+ (tested on Python 3.12)
+- Django 5.1 / 6.0
+
 ## OWASP Top 10:2021 Categories Included
 
 | Flaw | OWASP Category | Vulnerability |
 |------|----------------|---------------|
 | **FLAW 1** | A01:2021 – Broken Access Control | IDOR on private notes |
-| **FLAW 2** | A02:2021 – Cryptographic Failures | Plaintext storage of recovery PIN |
+| **FLAW 2** | A02:2021 – Cryptographic Failures | Plaintext storage & comparison of recovery PIN |
 | **FLAW 3** | A03:2021 – Injection | SQL Injection in note search |
 | **FLAW 4** | A07:2021 – Identification and Authentication Failures | Weak passwords & no brute-force protection |
 | **FLAW 5** | A09:2021 – Security Logging and Monitoring Failures | Missing security event logs |
@@ -55,52 +60,124 @@ commented-out fixes in the backend code.
 
 6. Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) in your browser.
 
-### Windows (Command Prompt / PowerShell)
+### Windows
 
 1. Clone the repository and enter the project directory:
 
    ```powershell
    git clone https://github.com/anhelinaPriadko/csb-project.git
-   cd csb-project-1
+   cd csb-project
    ```
 
-2. Create and activate a virtual environment:
+2. Create a virtual environment:
 
    ```powershell
    python -m venv venv
-   venv\Scripts\activate
    ```
 
-3. Install Django:
+3. Activate the virtual environment:
+
+   - **PowerShell:**
+
+     ```powershell
+     .\venv\Scripts\Activate.ps1
+     ```
+
+     > **Note:** If script execution is disabled, run the following command first:
+     >
+     > ```powershell
+     > Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process
+     > ```
+
+   - **Command Prompt (CMD):**
+
+     ```cmd
+     venv\Scripts\activate.bat
+     ```
+
+4. Install Django:
 
    ```powershell
    pip install django
    ```
 
-4. Apply database migrations:
+5. Apply database migrations:
 
    ```powershell
    python manage.py migrate
    ```
 
-5. Start the development server:
+6. Start the development server:
 
    ```powershell
    python manage.py runserver
    ```
 
-6. Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) in your browser.
+7. Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) in your browser.
 
 ## Testing the Fixes
 
-All fixes are included directly in `notes/views.py` as commented-out blocks
-labeled **FIX 1** through **FIX 5**.
+All fixes are included directly in [`notes/views.py`](notes/views.py) as
+commented-out blocks labeled **FIX 1** through **FIX 5**.
 
-To verify a fix:
+### General Steps
 
-1. Uncomment the corresponding `FIX` block.
-2. Comment out the vulnerable `FLAW` lines above it.
-3. Restart or reload the application.
+1. Uncomment the target `FIX` block(s) in `notes/views.py`.
+2. Comment out the corresponding vulnerable `FLAW` lines right above the fix
+   (unless noted otherwise below).
+3. Save the file and let the Django development server reload.
+
+### Specific Notes for Multi-Part Fixes
+
+#### FIX 1 – Broken Access Control
+
+Comment out the following line under `FLAW 1`:
+
+```python
+note = get_object_or_404(Note, id=note_id)
+```
+
+Uncomment the entire `FIX 1` block below it.
+
+#### FIX 2 – Cryptographic Failures
+
+> **Important:** Activate both parts in `notes/views.py`.
+
+- **Part A** in `register_view` — hashes the recovery PIN via `make_password`.
+- **Part B** in `reset_password_with_pin` — verifies the hashed PIN via
+  `check_password`.
+
+#### FIX 3 – Injection
+
+Comment out the raw SQL lines under `FLAW 3` and uncomment the ORM query
+in `FIX 3`.
+
+#### FIX 4 – Identification and Authentication Failures
+
+> **Important:** Activate both parts in `notes/views.py`.
+
+- **Part A** in `register_view` — enforces `validate_password`.
+- **Part B** in `login_view` — enforces cache-based rate limiting after
+  5 failed attempts.
+
+  Uncomment all three sub-blocks:
+
+  1. Checking `attempts >= 5`.
+  2. Deleting the cache key on successful authentication.
+  3. Incrementing the counter on failed authentication.
+
+#### FIX 5 – Security Logging and Monitoring Failures
+
+> **Important:** Do not remove the following line in `login_view`:
+>
+> ```python
+> error = "Invalid username or password."
+> ```
+
+Simply uncomment the `security_logger.warning(...)` block under **FIX 5 (Part A)**
+so failed login attempts are recorded in `security.log`.
+
+Optionally, activate **FIX 1** to also log unauthorized note access.
 
 ## Screenshots
 
