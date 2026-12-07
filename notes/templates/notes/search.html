@@ -1,0 +1,20 @@
+{% extends 'notes/base.html' %}
+{% block content %}
+<h2>Search My Notes</h2>
+<form method="get">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search by title..." style="width: 70%;">
+    <button type="submit">Search</button>
+</form>
+
+{% if query %}
+    <h3>Results for "{{ query }}":</h3>
+    {% for note in results %}
+        <div class="card">
+            <strong><a href="{% url 'note_detail' note.id %}">{{ note.title }}</a></strong>
+            (Owner: {{ note.owner.username }}) — {{ note.content }}
+        </div>
+    {% empty %}
+        <p>No matching notes found.</p>
+    {% endfor %}
+{% endif %}
+{% endblock %}

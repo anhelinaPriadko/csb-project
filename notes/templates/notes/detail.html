@@ -1,0 +1,9 @@
+{% extends 'notes/base.html' %}
+{% block content %}
+<h2>{{ note.title }}</h2>
+<p><strong>Author:</strong> {{ note.owner.username }} | <strong>Visibility:</strong> {% if note.is_public %}Public{% else %}Private{% endif %}</p>
+<div class="card">
+    <p>{{ note.content }}</p>
+</div>
+<a href="{% url 'index' %}">Back to Home</a>
+{% endblock %}

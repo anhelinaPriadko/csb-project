@@ -1,0 +1,12 @@
+{% extends 'notes/base.html' %}
+{% block content %}
+<h2>Register</h2>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="post">
+    {% csrf_token %}
+    <p><label>Username: <input type="text" name="username" required></label></p>
+    <p><label>Password: <input type="password" name="password" required></label></p>
+    <p><label>Secret Recovery PIN (4-6 digits): <input type="text" name="recovery_pin" required></label></p>
+    <button type="submit">Register</button>
+</form>
+{% endblock %}

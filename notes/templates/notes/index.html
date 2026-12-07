@@ -1,0 +1,31 @@
+{% extends 'notes/base.html' %}
+{% block content %}
+<h2>Create a New Note</h2>
+<form method="post">
+    {% csrf_token %}
+    <p><input type="text" name="title" placeholder="Title" style="width: 100%;" required></p>
+    <p><textarea name="content" placeholder="Secret note content..." rows="4" style="width: 100%;" required></textarea></p>
+    <p><label><input type="checkbox" name="is_public"> Make note public</label></p>
+    <button type="submit">Save Note</button>
+</form>
+
+<hr>
+<h2>My Notes</h2>
+{% for note in my_notes %}
+    <div class="card">
+        <strong><a href="{% url 'note_detail' note.id %}">{{ note.title }}</a></strong>
+        <span>({% if note.is_public %}Public{% else %}Private{% endif %})</span>
+    </div>
+{% empty %}
+    <p>No notes yet.</p>
+{% endfor %}
+
+<h2>Community Public Notes</h2>
+{% for note in public_notes %}
+    <div class="card">
+        <strong><a href="{% url 'note_detail' note.id %}">{{ note.title }}</a></strong> by {{ note.owner.username }}
+    </div>
+{% empty %}
+    <p>No public notes from other users.</p>
+{% endfor %}
+{% endblock %}
