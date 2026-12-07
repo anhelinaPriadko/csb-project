@@ -25,7 +25,7 @@ commented-out fixes in the backend code.
 
    ```bash
    git clone https://github.com/anhelinaPriadko/csb-project.git
-   cd csb-project-1
+   cd csb-project
    ```
 
 2. Create and activate a virtual environment:
@@ -60,7 +60,7 @@ commented-out fixes in the backend code.
 1. Clone the repository and enter the project directory:
 
    ```powershell
-   git clone <YOUR_REPOSITORY_URL>
+   git clone https://github.com/anhelinaPriadko/csb-project.git
    cd csb-project-1
    ```
 
