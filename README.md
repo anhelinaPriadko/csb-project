@@ -10,7 +10,7 @@ commented-out fixes in the backend code.
 **Tested Environment:**
 
 - Python 3.10+ (tested on Python 3.12)
-- Django 5.1 / 6.0
+- Django 6.1.4
 
 ## OWASP Top 10:2021 Categories Included
 
@@ -122,8 +122,8 @@ commented-out blocks labeled **FIX 1** through **FIX 5**.
 
 ### General Steps
 
-1. Uncomment the target `FIX` block(s) in `notes/views.py`.
-2. Comment out the corresponding vulnerable `FLAW` lines right above the fix
+1. Uncomment all parts of the target `FIX` in `notes/views.py`.
+2. Comment out the corresponding vulnerable `FLAW` lines directly above the fix
    (unless noted otherwise below).
 3. Save the file and let the Django development server reload.
 
@@ -143,9 +143,18 @@ Uncomment the entire `FIX 1` block below it.
 
 > **Important:** Activate both parts in `notes/views.py`.
 
-- **Part A** in `register_view` — hashes the recovery PIN via `make_password`.
-- **Part B** in `reset_password_with_pin` — verifies the hashed PIN via
-  `check_password`.
+- **Part A** in `register_view` — hashes new recovery PINs via `make_password`.
+
+- **Part B** in `reset_password_with_pin` — migrates all existing plaintext PINs
+  in the database to hashed format via `_migrate_all_plaintext_pins()` and
+  verifies the submitted PIN using `check_password`.
+
+To immediately migrate all legacy plaintext PINs in the database without
+waiting for a password reset request, you can also run:
+
+```bash
+python manage.py shell -c "from notes.views import _migrate_all_plaintext_pins; _migrate_all_plaintext_pins()"
+```
 
 #### FIX 3 – Injection
 
@@ -154,17 +163,25 @@ in `FIX 3`.
 
 #### FIX 4 – Identification and Authentication Failures
 
-> **Important:** Activate both parts in `notes/views.py`.
+> **Important:** Activate all three parts (Part A, Part B, and Part C)
+> in `notes/views.py` to enforce strong passwords everywhere and block
+> brute-force attacks.
 
-- **Part A** in `register_view` — enforces `validate_password`.
+- **Part A** in `register_view` — enforces `validate_password` during
+  user registration.
+
 - **Part B** in `login_view` — enforces cache-based rate limiting after
-  5 failed attempts.
+  5 failed attempts. Uncomment all three sub-blocks (B1, B2, and B3):
 
-  Uncomment all three sub-blocks:
+  1. Checking `attempts >= 5` (**Part B1**).
+  2. Deleting the cache key on successful authentication (**Part B2**).
+  3. Incrementing the counter on failed authentication (**Part B3**).
 
-  1. Checking `attempts >= 5`.
-  2. Deleting the cache key on successful authentication.
-  3. Incrementing the counter on failed authentication.
+- **Part C** in `reset_password_with_pin` — validates the new password via
+  `validate_password(new_password, user=user)` before updating it.
+
+> **Note:** Keep `user.set_password(new_password)` active when enabling
+> Part C (do not comment it out).
 
 #### FIX 5 – Security Logging and Monitoring Failures
 
