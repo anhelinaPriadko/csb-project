@@ -9,7 +9,7 @@ commented-out fixes in the backend code.
 
 **Tested Environment:**
 
-- Python 3.10+ (tested on Python 3.12)
+- Python 3.12+
 - Django 6.1.4
 
 ## OWASP Top 10:2021 Categories Included
