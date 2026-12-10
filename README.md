@@ -202,7 +202,7 @@ Before-and-after screenshots demonstrating each vulnerability and its fix
 are located in the [`screenshots/`](screenshots/) directory:
 
 - `flaw-1-before-1.png` / `flaw-1-after-1.png` — User `Bob` accessing `alice`'s private note (`/note/1/`) before the fix and receiving `403 Forbidden` after enabling `FIX 1`.
-- `flaw-2-before-1.png` / `flaw-2-after-1.png` / `flaw-2-after-2.png` — Plaintext recovery PINs in the database before `FIX 2`, PBKDF2-hashed PINs after migration, and successful password recovery via `/reset-pin/`.
+- `flaw-2-before-1.png` / `flaw-2-after-1.png` / `flaw-2-after-2.png` / `flaw-2-after-3.png` — Plaintext recovery PINs in the database before `FIX 2`, PBKDF2-hashed PINs after migration, the submitted password reset form, and the confirmation message after successful password recovery via `/reset-pin/`.
 - `flaw-3-before-1.png` / `flaw-3-after-1.png` — SQL injection payload `' OR 1=1 --` leaking `alice`'s private note in search results before `FIX 3` and returning no results after enabling ORM filtering.
 - `flaw-4-before-1.png` / `flaw-4-after-1.png` — Authenticated session (`Logged in as: testweak1`) immediately following registration with a single-character password before `FIX 4 (Part A)`, and the validation error shown upon submitting a weak password after the fix.
 - `flaw-4-before-2.png` / `flaw-4-after-2.png` — Authenticated session (`Logged in as: alice`) achieved after more than five consecutive failed login attempts before `FIX 4 (Part B)`, and the 5-minute rate-limit lockout message displayed after enabling the fix.
